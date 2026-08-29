@@ -1,4 +1,4 @@
-# DEV-STORM-HACKTHON-202
+# DEV-STORM-HACKTHON-2026
 
 # Project Setup Guide
 
