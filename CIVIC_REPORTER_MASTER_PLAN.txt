@@ -1,0 +1,375 @@
+==================================================================
+CIVIC ISSUE REPORTER — HACKATHON MASTER PLAN (Round 1, 5-6 hrs prep)
+==================================================================
+Team: Kartik, Ajay, Alok, Arpan (Ronak)
+Head of Claude Ops: You (this document = single source of truth)
+
+------------------------------------------------------------------
+1. THE IDEA (one line for judges)
+------------------------------------------------------------------
+"CivicFix" — Citizens report potholes/garbage/streetlights with a
+photo + auto GPS pin (visible to everyone on a live map). A
+separate Govt Dashboard lets officials log in, see every report on
+a map, and mark it Pending -> In Progress -> Resolved. Reports are
+gated behind a demo Aadhaar verification step so fake/spam reports
+are blocked.
+
+------------------------------------------------------------------
+2. TECH STACK (chosen for speed + simplicity, zero paid API keys)
+------------------------------------------------------------------
+- Frontend: plain HTML + CSS + vanilla JavaScript (no React, no
+  build step — anyone can open index.html and understand it)
+- Map: Leaflet.js + OpenStreetMap tiles (CDN script tag, 100% free,
+  NO API key required)
+- GPS: browser's built-in navigator.geolocation (free, no key)
+- Backend: Node.js + Express (simple REST API)
+- Database: lowdb (a single db.json file) — no SQL needed, easy to
+  read/debug, perfect for a demo
+- Photo upload: multer (saves photos into /backend/uploads folder)
+- Auth (govt): one hardcoded demo user, a fake token saved in
+  localStorage — clearly labeled as DEMO ONLY
+- Aadhaar verification: FRONTEND-ONLY MOCK. User types a 12-digit
+  number -> fake "Sending OTP..." -> user types any 6-digit OTP ->
+  "Verified". Nothing is sent anywhere. This is explicitly a demo
+  and should be stated out loud to judges.
+
+Why this stack: every piece runs with "npm install && npm start" or
+by just opening an HTML file. Nobody needs to learn a framework
+under time pressure.
+
+------------------------------------------------------------------
+3. FOLDER STRUCTURE (create exactly this in VS Code)
+------------------------------------------------------------------
+civic-issue-reporter/
+├── backend/
+│   ├── server.js
+│   ├── db.js
+│   ├── db.json                (auto-created, sample data seeded)
+│   ├── package.json
+│   └── uploads/                (uploaded photos land here)
+│
+├── citizen-portal/
+│   ├── index.html               (landing + live public map)
+│   ├── verify.html               (Aadhaar demo verification)
+│   ├── report.html               (the report form)
+│   ├── css/style.css             (shared, copy of design system)
+│   └── js/
+│       ├── verify.js
+│       ├── report.js
+│       └── map.js
+│
+├── govt-portal/
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── css/style.css             (shared, copy of design system)
+│   └── js/
+│       ├── login.js
+│       ├── dashboard-map.js
+│       ├── dashboard-list.js
+│       └── status-update.js
+│
+├── shared/
+│   └── design-tokens.css         (colors/fonts used by both portals)
+│
+├── README.md                     (how to run — for judges/team)
+└── PITCH.md                      (talking points, demo script)
+
+------------------------------------------------------------------
+4. HOW THE PIECES TALK TO EACH OTHER (explain this to your team)
+------------------------------------------------------------------
+Citizen fills report.html -> JS sends POST /api/report (photo +
+type + description + lat/lng) to backend -> backend saves photo in
+/uploads and a record in db.json -> both index.html (citizen map)
+and dashboard.html (govt map) call GET /api/issues and draw pins.
+Govt clicks a pin/list row -> PUT /api/issues/:id/status -> map/list
+refreshes. That's the entire data flow — 4 endpoints, one shared
+JSON "database".
+
+------------------------------------------------------------------
+5. TEAM & CLAUDE ACCOUNT ALLOCATION (21 free accounts total)
+------------------------------------------------------------------
+Backend Lead        = Alok    -> 6 Claude accounts
+Citizen Portal Lead = Arpan   -> 4 Claude accounts
+Govt Portal Lead    = Ajay    -> 7 Claude accounts
+Design/Integration/Pitch Lead = Kartik -> 4 Claude accounts
+
+RULE FOR EVERY PROMPT: paste ONLY the numbered prompt into a FRESH
+free Claude chat. Do not add extra context — each prompt is already
+self-contained and scoped to ONE file, so it stays well inside the
+free-tier message/token limit. Copy the code Claude gives you
+straight into the matching file path shown in section 3. If Claude's
+reply gets cut off, just say "continue" once.
+
+Global system context to paste as the FIRST line of every prompt
+(saves tokens by keeping it short, still gives Claude enough info):
+  "We are building a hackathon demo web app called CivicFix. Stack:
+  plain HTML/CSS/vanilla JS frontend, Node.js + Express + lowdb
+  backend, Leaflet.js for maps (no API keys anywhere). Give me ONLY
+  the code for the file requested below, no long explanations,
+  keep it concise and beginner-readable."
+
+==================================================================
+6. THE 21 PROMPTS — COPY-PASTE READY
+==================================================================
+
+------------------ BACKEND LEAD: ALOK (6 accounts) ----------------
+
+[ALOK-1] File: backend/package.json + backend/server.js (skeleton)
+"Create backend/package.json for a Node+Express app with
+dependencies: express, cors, multer, lowdb, nanoid. Then create
+backend/server.js that: starts an Express server on port 5000,
+enables cors(), serves the /uploads folder as static files, and has
+a placeholder GET /api/health route returning {status:'ok'}. Keep
+it under 60 lines."
+
+[ALOK-2] File: backend/db.js
+"Create backend/db.js using lowdb (JSONFile adapter) pointing to
+db.json. The db should store one array called 'issues'. Each issue
+object shape: {id, type, description, lat, lng, photoUrl, aadhaarLast4,
+status, createdAt}. Export a function getDb() that initializes the
+file with {issues: []} if it doesn't exist, plus 5 sample seeded
+issues (mix of pothole/garbage/streetlight, Delhi coordinates around
+28.61, 77.20, varied status: pending/in-progress/resolved) ONLY IF
+the file is empty. Keep under 80 lines."
+
+[ALOK-3] File: backend/server.js — add POST /api/report
+"Add a POST /api/report route to an existing Express app. Use
+multer to accept a single file field 'photo' saved into
+./uploads with a unique filename (use nanoid). The route also
+receives form fields: type, description, lat, lng, aadhaarLast4.
+It creates a new issue object with status 'pending' and
+createdAt = new Date().toISOString(), pushes it into the lowdb
+'issues' array via a getDb() function I already have in db.js, and
+responds with the created issue as JSON. Keep it under 50 lines,
+just the route code plus the multer setup lines."
+
+[ALOK-4] File: backend/server.js — add GET /api/issues and GET /api/issues/:id
+"Add two Express routes to an existing app that uses a lowdb
+getDb() function (from db.js) storing db.data.issues as an array:
+1) GET /api/issues -> returns the full issues array as JSON,
+optionally filtered by query params ?type= and ?status= if
+provided. 2) GET /api/issues/:id -> returns the single issue
+matching id, or 404 if not found. Keep under 40 lines."
+
+[ALOK-5] File: backend/server.js — add POST /api/login + auth middleware
+"Add a simple DEMO-ONLY login system to an Express app. Hardcode
+one govt user: username 'admin', password 'admin123'. POST
+/api/login checks the body against these hardcoded values; on
+success return {token:'demo-govt-token-123'}, on failure return 401.
+Also write a small middleware function requireAuth that checks for
+header 'Authorization: Bearer demo-govt-token-123' and calls
+next() if valid, else responds 401. Add a comment at the top saying
+this is a demo auth system, not for production. Keep under 40 lines."
+
+[ALOK-6] File: backend/server.js — add PUT /api/issues/:id/status + testing
+"Add a PUT /api/issues/:id/status Express route (protected by an
+existing requireAuth middleware) that accepts JSON body
+{status: 'pending'|'in-progress'|'resolved'}, finds the issue by id
+in db.data.issues (lowdb), updates its status field, writes the db,
+and returns the updated issue. Also give me a short bash script
+using curl that tests all 5 endpoints (health, report via
+multipart form, get issues, login, update status) so I can verify
+the backend works end to end before connecting the frontend."
+
+----------------- CITIZEN PORTAL LEAD: ARPAN (4 accounts) ---------
+
+[ARPAN-1] File: citizen-portal/index.html + js/map.js
+"Create citizen-portal/index.html: a simple, friendly landing page
+titled 'CivicFix — Report a Civic Issue' with a big 'Report an
+Issue' button linking to verify.html, and below it a live map
+(<div id='map'>) showing every reported issue as a colored pin
+(red=pending, orange=in-progress, green=resolved), each pin's
+popup shows the issue type, description, photo thumbnail and
+status. Use Leaflet.js via CDN, no API key. Then create
+citizen-portal/js/map.js that fetches GET http://localhost:5000/api/issues
+and renders the pins. Keep HTML clean, mobile-friendly, big
+readable text (this must be usable by non-technical citizens).
+Give me both files fully."
+
+[ARPAN-2] File: citizen-portal/report.html
+"Create citizen-portal/report.html: a simple report form with: a
+dropdown for issue type (Pothole, Garbage, Streetlight, Other), a
+textarea for description, a file input for a photo (capture='environment'
+so mobile opens camera), a button 'Use My Current Location' that
+will call navigator.geolocation, two readonly fields showing the
+captured Latitude/Longitude, and a Submit button. Big touch-friendly
+buttons, minimal text, works well on a phone screen. Link
+citizen-portal/js/report.js at the bottom. Give me the full HTML
+only."
+
+[ARPAN-3] File: citizen-portal/verify.html + js/verify.js (Aadhaar demo)
+"Create citizen-portal/verify.html: a screen titled 'Quick Identity
+Check (Demo)' with a note '⚠ DEMO ONLY — no real data is verified
+or stored' clearly visible. Step 1: input for a 12-digit Aadhaar
+number with basic client-side validation, button 'Send OTP'. Step 2
+(shown after clicking Send OTP): input for a 6-digit OTP with a
+fake 1.5 second 'Sending...' delay, button 'Verify & Continue' that
+accepts ANY 6 digits and then redirects to report.html. Create
+citizen-portal/js/verify.js with this step logic (no backend calls,
+purely simulated with setTimeout). Give me both files."
+
+[ARPAN-4] File: citizen-portal/js/report.js
+"Create citizen-portal/js/report.js that: (1) on clicking 'Use My
+Current Location' calls navigator.geolocation.getCurrentPosition
+and fills the readonly lat/lng fields (handle permission denied
+with a friendly alert), (2) on form submit, builds a FormData with
+type, description, photo file, lat, lng, and a fake
+aadhaarLast4 (just read last 4 chars from localStorage if I saved
+them in verify.js, else 'DEMO'), (3) POSTs it to
+http://localhost:5000/api/report, (4) on success shows a success
+message 'Thanks! Your report has been added to the map.' and a
+link back to index.html. Keep it under 60 lines, plain fetch API,
+no libraries."
+
+------------------ GOVT PORTAL LEAD: AJAY (7 accounts) -------------
+
+[AJAY-1] File: govt-portal/login.html
+"Create govt-portal/login.html: a clean centered login card titled
+'CivicFix — Government Portal (Demo Login)', username and password
+inputs, a 'Login' button, and small helper text showing the demo
+credentials: 'Demo login: admin / admin123'. Link
+govt-portal/js/login.js. Give me the full HTML only, simple and
+professional looking."
+
+[AJAY-2] File: govt-portal/js/login.js
+"Create govt-portal/js/login.js that reads the username/password
+from the login form, POSTs JSON to
+http://localhost:5000/api/login, on success saves the returned
+token in localStorage as 'govtToken' and redirects to
+dashboard.html, on failure shows an inline error message 'Invalid
+credentials'. Under 30 lines, plain fetch."
+
+[AJAY-3] File: govt-portal/dashboard.html
+"Create govt-portal/dashboard.html: a dashboard layout with a top
+navbar (title 'CivicFix Admin', a Logout button on the right), a
+left sidebar with filter dropdowns (Type: All/Pothole/Garbage/
+Streetlight/Other, Status: All/Pending/In Progress/Resolved), a
+main area split into a map (<div id='map'>) on top and a scrollable
+list/table of issues below it (columns: photo thumbnail, type,
+description, status, an 'Update Status' dropdown). Use Leaflet.js
+via CDN. Link govt-portal/js/dashboard-map.js,
+govt-portal/js/dashboard-list.js, govt-portal/js/status-update.js.
+Give me the full HTML only, clean and easy to scan."
+
+[AJAY-4] File: govt-portal/js/dashboard-map.js
+"Create govt-portal/js/dashboard-map.js that fetches GET
+http://localhost:5000/api/issues, initializes a Leaflet map
+centered on Delhi (28.61, 77.20), and adds a colored marker per
+issue (red=pending, orange=in-progress, green=resolved) with a
+popup showing type, description, and photo. Export a function
+refreshMap() that clears and redraws markers, so other scripts can
+call it after a status update. Under 60 lines."
+
+[AJAY-5] File: govt-portal/js/dashboard-list.js
+"Create govt-portal/js/dashboard-list.js that fetches GET
+http://localhost:5000/api/issues, renders each issue as a row in
+the table/list from dashboard.html (photo thumbnail, type,
+description, status badge, a status <select> dropdown), and wires
+the two sidebar filter dropdowns (type, status) to re-fetch with
+query params ?type=&status= and re-render. Export a function
+refreshList() so other scripts can call it. Under 70 lines."
+
+[AJAY-6] File: govt-portal/js/status-update.js
+"Create govt-portal/js/status-update.js that listens for change
+events on every status <select> dropdown rendered in the issue
+list, and on change sends PUT
+http://localhost:5000/api/issues/:id/status with header
+'Authorization: Bearer ' + localStorage.getItem('govtToken') and
+JSON body {status: <new value>}. On success call the existing
+refreshMap() and refreshList() functions and show a small toast
+'Status updated ✓'. Under 40 lines."
+
+[AJAY-7] File: govt-portal/dashboard.html — route protection + logout
+"Add a small inline <script> at the top of govt-portal/dashboard.html
+(before other scripts) that checks localStorage.getItem('govtToken');
+if missing, redirect to login.html immediately. Also add a Logout
+button click handler (can be a separate small script tag) that
+clears localStorage and redirects to login.html. Give me just the
+extra script tag(s) to insert, clearly marked where they go in the
+HTML (top of <body> and near the Logout button)."
+
+------------- DESIGN / INTEGRATION / PITCH LEAD: KARTIK (4) -------
+
+[KARTIK-1] File: shared/design-tokens.css (+ how to include in both portals)
+"Create shared/design-tokens.css: a small, clean design system for
+a civic-tech web app. Define CSS variables for colors (a primary
+blue, a success green, warning orange, danger red, neutral grays),
+font-family (system font stack), spacing scale, border-radius, and
+box-shadow. Then style: buttons (.btn, .btn-primary), cards (.card),
+form inputs, a status badge (.badge-pending/.badge-progress/
+.badge-resolved), and basic responsive rules (mobile-first, works
+down to 360px width). Keep it under 150 lines, no framework, plain
+CSS. Tell me in one line how to link this same file from both
+citizen-portal and govt-portal folders."
+
+[KARTIK-2] Integration + README
+"I'm building a hackathon demo: a citizen-facing web app and a
+government dashboard web app, both plain HTML/JS, talking to a
+Node+Express+lowdb backend on http://localhost:5000. Write me a
+README.md for the project root that explains in very simple,
+beginner-friendly steps: (1) how to install and run the backend
+(cd backend, npm install, npm start), (2) how to open the citizen
+portal and govt portal (just open the HTML files, or use VS Code
+Live Server), (3) the demo govt login credentials, (4) a note that
+Aadhaar verification is a frontend-only simulation for demo
+purposes. Keep it short, numbered steps, no fluff."
+
+[KARTIK-3] Pitch content
+"Write PITCH.md for a hackathon judging round (we get about 3
+minutes). Sections: Problem (1 short paragraph on unresolved civic
+issues like potholes/garbage/streetlights and lack of transparency),
+Solution (CivicFix — 2-3 sentences), How it works (4 short bullet
+steps: citizen verifies identity (demo) -> reports issue with photo
++ GPS -> appears live on public map -> govt dashboard tracks and
+resolves it), Tech stack (one line, mention it's fully free/no paid
+APIs), Why it matters (transparency + accountability + genuine
+reports only), and a 5-line word-for-word demo script we can read
+out loud while clicking through the app. Keep the whole file under
+300 words."
+
+[KARTIK-4] Polish + seed data + final integration check
+"Give me a short checklist (as markdown) to sanity-check a 2-portal
+demo web app (citizen portal, govt portal, Express+lowdb backend,
+Leaflet maps) works end-to-end before a hackathon demo: things like
+CORS enabled, backend running before opening frontend, sample seed
+data visible on both maps, photo upload folder exists, status
+update reflects on both citizen and govt map without a manual page
+reload if possible, mobile view looks fine, and a fallback plan
+(screen-recorded video backup) in case live wifi fails during
+judging. Also suggest 3 nice-to-have emoji/icons to use per issue
+type (pothole/garbage/streetlight) to make the UI friendlier without
+needing an icon library."
+
+==================================================================
+7. SUGGESTED 5-6 HOUR TIMELINE
+==================================================================
+Hour 0:00–0:20  Everyone reads this doc, set up VS Code folder
+                structure (section 3), Alok starts backend first.
+Hour 0:20–1:30  Alok runs ALOK-1..3 prompts, gets server + report
+                endpoint working and testable with curl.
+Hour 0:20–1:30  Arpan and Ajay build their static HTML/CSS pages in
+                parallel (don't need backend yet).
+Hour 1:30–2:30  Alok finishes ALOK-4..6. Arpan/Ajay wire up JS fetch
+                calls to real backend (now running on port 5000).
+Hour 2:30–3:30  Kartik runs KARTIK-1 (design system) early enough
+                that Arpan/Ajay can drop the CSS in; integration
+                pass begins.
+Hour 3:30–4:30  Full integration: report an issue on citizen portal
+                -> confirm it appears on both maps -> log in to
+                govt dashboard -> change status -> confirm it
+                updates. Fix bugs.
+Hour 4:30–5:15  KARTIK-3 pitch + KARTIK-4 polish/seed data + record
+                a backup demo video.
+Hour 5:15–6:00  Buffer, rehearse the 3-minute pitch twice.
+
+==================================================================
+8. WHAT TO SAY IF A JUDGE ASKS "IS THIS REAL AADHAAR VERIFICATION?"
+==================================================================
+Answer honestly: "This is a simulated verification flow for the
+demo — in a production version it would call UIDAI's official
+eKYC/Aadhaar API to confirm one genuine citizen per report and
+prevent spam/fake reports. For today's demo we mocked that step so
+we could focus on the reporting + map + resolution workflow."
+==================================================================
+END OF DOCUMENT
+==================================================================
