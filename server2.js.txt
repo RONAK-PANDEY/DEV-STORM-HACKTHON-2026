@@ -1,0 +1,30 @@
+const express = require('express');
+const { getDb } = require('./db');
+
+const router = express.Router();
+
+// GET /api/issues?type=&status=
+router.get('/api/issues', async (req, res) => {
+  const db = await getDb();
+  let issues = db.data.issues;
+
+  const { type, status } = req.query;
+  if (type) issues = issues.filter(issue => issue.type === type);
+  if (status) issues = issues.filter(issue => issue.status === status);
+
+  res.json(issues);
+});
+
+// GET /api/issues/:id
+router.get('/api/issues/:id', async (req, res) => {
+  const db = await getDb();
+  const issue = db.data.issues.find(issue => String(issue.id) === req.params.id);
+
+  if (!issue) {
+    return res.status(404).json({ error: 'Issue not found' });
+  }
+
+  res.json(issue);
+});
+
+module.exports = router;

@@ -1,0 +1,46 @@
+const express = require('express');
+const multer = require('multer');
+const path = require('path');
+const { nanoid } = require('nanoid');
+const { getDb } = require('./db');
+
+const router = express.Router();
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, './uploads'),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `${nanoid()}${ext}`);
+  }
+});
+
+const upload = multer({ storage });
+
+router.post('/api/report', upload.single('photo'), async (req, res) => {
+  try {
+    const { type, description, lat, lng, aadhaarLast4 } = req.body;
+
+    const issue = {
+      id: nanoid(),
+      type,
+      description,
+      lat,
+      lng,
+      aadhaarLast4,
+      photo: req.file ? req.file.filename : null,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
+
+    const db = await getDb();
+    db.data.issues.push(issue);
+    await db.write();
+
+    res.status(201).json(issue);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create report' });
+  }
+});
+
+module.exports = router;

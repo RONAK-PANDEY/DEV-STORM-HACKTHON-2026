@@ -1,0 +1,24 @@
+// PUT /api/issues/:id/status
+app.put('/api/issues/:id/status', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const validStatuses = ['pending', 'in-progress', 'resolved'];
+  if (!validStatuses.includes(status)) {
+    return res.status(400).json({
+      error: `Invalid status. Must be one of: ${validStatuses.join(', ')}`
+    });
+  }
+
+  const issue = db.data.issues.find((i) => String(i.id) === String(id));
+  if (!issue) {
+    return res.status(404).json({ error: 'Issue not found' });
+  }
+
+  issue.status = status;
+  issue.updatedAt = new Date().toISOString();
+
+  await db.write();
+
+  res.json(issue);
+});
