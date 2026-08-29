@@ -1,0 +1,50 @@
+# Pre-Demo Sanity Checklist
+
+## Backend
+- [ ] `npm start` (or equivalent) run first, backend confirmed listening (check terminal log / hit `/api/health` or any GET route in browser)
+- [ ] lowdb JSON file exists and has seed data (open `db.json`, confirm sample issues present)
+- [ ] `/uploads` (or photo storage) folder exists and is writable — create it manually if `multer`/fs won't auto-create it
+- [ ] CORS middleware enabled on Express (`app.use(cors())`), and both frontend origins allowed if not using `*`
+
+## Frontend — Citizen Portal
+- [ ] Loads without console errors
+- [ ] Leaflet map renders and centers correctly on load
+- [ ] Seed issues appear as markers on load (not just after a manual submit)
+- [ ] New issue submission (with photo) succeeds and appears on map
+
+## Frontend — Govt Portal
+- [ ] Loads without console errors, map renders
+- [ ] Same seed issues visible here too (confirms both portals hit same backend/db)
+- [ ] Status update (e.g. "Resolved") saves successfully
+
+## Real-Time / Sync Behavior
+- [ ] Status change on govt portal reflects on citizen map **without manual reload** — via polling (`setInterval` fetch every few sec) or WebSocket/SSE if implemented
+- [ ] If no live-sync implemented, decide: is a manual refresh acceptable, or add a simple "Refresh" button so it doesn't look broken
+
+## Mobile / Responsive
+- [ ] Test both portals at mobile width (browser dev tools ~375px)
+- [ ] Map doesn't overflow/break layout; buttons/forms usable with touch-sized targets
+- [ ] Navbar/menu collapses sensibly if applicable
+
+## Network Resilience (Judging Day)
+- [ ] Screen-record a full happy-path demo (submit issue → shows on citizen map → govt updates status → reflects back) as backup video
+- [ ] Video saved locally on demo laptop (not just cloud) and easily accessible offline
+- [ ] Have local/offline fallback tested: does app work on `localhost` with wifi off? If yes, prefer that over depending on venue wifi
+- [ ] Charge laptop fully; know your fallback trigger point (e.g., "if map tiles don't load in 5 sec, switch to video")
+
+## Final Pass
+- [ ] Clear browser cache / hard reload both portals once before demo starts
+- [ ] Reset/re-seed db to clean demo state right before presenting
+- [ ] Close unnecessary tabs/apps to avoid distractions or accidental clicks
+
+---
+
+## Nice-to-Have Icons per Issue Type (no icon library needed)
+
+| Issue Type | Options |
+|---|---|
+| 🕳️ Pothole | 🕳️ 🚧 ⚠️ |
+| 🗑️ Garbage | 🗑️ 🚮 🍂 |
+| 💡 Streetlight | 💡 🔦 🌃 |
+
+Just drop these as plain text/emoji in marker popups, badges, or list items — renders natively everywhere, zero dependencies, and adds instant visual friendliness to the map pins and status lists.
