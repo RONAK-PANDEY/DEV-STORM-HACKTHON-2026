@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicFix — Quick Identity Check (Demo)</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: #f1f5f9;
+    }
+    .verify-card {
+      max-width: 460px;
+      width: 100%;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+    .demo-banner {
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #b45309;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .autofill-btn {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .autofill-btn:hover {
+      background: #dbeafe;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+    .error-msg {
+      font-size: 0.82rem;
+      color: #ef4444;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .step {
+      display: none;
+    }
+    .step.active {
+      display: block;
+    }
+    .masked-number {
+      font-size: 0.88rem;
+      color: #1e293b;
+      margin-bottom: 16px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-msg {
+      font-size: 0.88rem;
+      text-align: center;
+      margin-top: 14px;
+      min-height: 20px;
+    }
+    .status-msg.sending {
+      color: #2563eb;
+    }
+    .status-msg.success {
+      color: #10b981;
+      font-weight: 700;
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .resend {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+    .resend a {
+      color: #2563eb;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .cancel-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #64748b;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="verify-card">
+  <h1>Quick Identity Verification</h1>
+  <p style="color: #64748b; font-size: 0.88rem; margin-bottom: 14px;">
+    To prevent spam, every civic incident report is verified with a demo citizen identity check.
+  </p>
+
+  <div class="demo-banner">
+    <span>ℹ️</span>
+    <div><strong>Demo Environment</strong>: Use 1-Click Autofill below to test the verification pipeline instantly.</div>
+  </div>
+
+  <!-- Step 1: Aadhaar Input -->
+  <div id="step1" class="step active">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+      <label for="aadhaar" style="margin-bottom: 0;">12-Digit Aadhaar Number</label>
+      <button type="button" class="autofill-btn" id="autofillAadhaarBtn">⚡ Autofill Demo Aadhaar</button>
+    </div>
+    <input
+      type="text"
+      id="aadhaar"
+      inputmode="numeric"
+      maxlength="12"
+      value="554433221199"
+      placeholder="Enter 12-digit number"
+      autocomplete="off"
+    />
+    <div class="hint">Verified credentials ensure authentic municipal action.</div>
+    <div class="error-msg" id="aadhaar-error"></div>
+    <button id="sendOtpBtn" class="btn btn-primary" style="width: 100%;">Send Verification OTP &rarr;</button>
+    <a href="index.html" class="cancel-link">&larr; Return to Public Map</a>
+  </div>
+
+  <!-- Step 2: OTP Input -->
+  <div id="step2" class="step">
+    <div class="masked-number" id="maskedNumber">
+      <span>📱</span>
+      <span id="maskedText">Sending OTP to linked mobile...</span>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+      <label for="otp" style="margin-bottom: 0;">6-Digit OTP</label>
+      <button type="button" class="autofill-btn" id="autofillOtpBtn">⚡ Autofill OTP</button>
+    </div>
+    <input
+      type="text"
+      id="otp"
+      inputmode="numeric"
+      maxlength="6"
+      value="123456"
+      placeholder="Enter 6-digit OTP"
+      autocomplete="off"
+    />
+    <div class="hint">Demo mode: any 6-digit number will verify.</div>
+    <div class="error-msg" id="otp-error"></div>
+    <button id="verifyBtn" class="btn btn-primary" style="width: 100%;">Verify & Continue to Report &rarr;</button>
+    <div class="status-msg" id="statusMsg"></div>
+    <div class="resend"><a id="backLink">&larr; Use a different Aadhaar number</a></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const aadhaarInput = document.getElementById('aadhaar');
+    const aadhaarError = document.getElementById('aadhaar-error');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+    const otpInput = document.getElementById('otp');
+    const otpError = document.getElementById('otp-error');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const maskedText = document.getElementById('maskedText');
+    const backLink = document.getElementById('backLink');
+
+    // Autofill handlers
+    document.getElementById('autofillAadhaarBtn').addEventListener('click', () => {
+      aadhaarInput.value = '554433221199';
+    });
+    document.getElementById('autofillOtpBtn').addEventListener('click', () => {
+      otpInput.value = '123456';
+    });
+
+    aadhaarInput.addEventListener('input', () => {
+      aadhaarInput.value = aadhaarInput.value.replace(/\D/g, '').slice(0, 12);
+      aadhaarError.style.display = 'none';
+    });
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+      otpError.style.display = 'none';
+    });
+
+    sendOtpBtn.addEventListener('click', () => {
+      const val = aadhaarInput.value.trim();
+      if (val.length !== 12 || !/^\d{12}$/.test(val)) {
+        aadhaarError.textContent = 'Aadhaar must be exactly 12 digits.';
+        aadhaarError.style.display = 'block';
+        return;
+      }
+      localStorage.setItem('aadhaar', val);
+
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = 'Sending OTP...';
+
+      setTimeout(() => {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = 'Send Verification OTP →';
+        maskedText.textContent = `OTP dispatched to mobile linked with Aadhaar XXXX-XXXX-${val.slice(-4)}`;
+        otpInput.value = '123456'; // autofilled for fast demoing
+
+        step1.classList.remove('active');
+        step2.classList.add('active');
+        otpInput.focus();
+      }, 500);
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      const val = otpInput.value.trim();
+      if (val.length !== 6 || !/^\d{6}$/.test(val)) {
+        otpError.textContent = 'Please enter a 6-digit OTP.';
+        otpError.style.display = 'block';
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      statusMsg.className = 'status-msg sending';
+      statusMsg.innerHTML = '<span class="spinner"></span> Verifying with identity registry...';
+
+      setTimeout(() => {
+        statusMsg.className = 'status-msg success';
+        statusMsg.textContent = '✓ Identity Verified! Redirecting...';
+        setTimeout(() => {
+          window.location.href = 'report.html';
+        }, 600);
+      }, 1000);
+    });
+
+    backLink.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.add('active');
+      verifyBtn.disabled = false;
+      statusMsg.textContent = '';
+    });
+  })();
+</script>
+</body>
+</html>

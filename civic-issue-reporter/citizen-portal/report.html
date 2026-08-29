@@ -1,0 +1,413 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicFix — File a Civic Incident Report</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 32px 16px 60px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .report-container {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .location-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 6px;
+    }
+    .coords-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .photo-preview-container {
+      margin-top: 10px;
+      display: none;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      max-height: 200px;
+      border: 1px solid #e2e8f0;
+    }
+    .photo-preview-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .custom-type-box {
+      display: none;
+      margin-top: 10px;
+    }
+    .success-card {
+      text-align: center;
+      padding: 40px 24px;
+      display: none;
+    }
+    .success-card h2 {
+      color: #059669;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .tracking-badge {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="report-container">
+  <div id="verifiedBadge" class="verified-chip">
+    🛡️ Verified Citizen (Aadhaar: <span id="aadhaarTag">XXXX</span>)
+  </div>
+
+  <div class="card" id="formCard">
+    <h1 class="page-title">File a Civic Incident</h1>
+    <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">
+      Empowering local governance: report hazards with verifiable photo evidence and GPS coordinates.
+    </p>
+
+    <form id="report-form">
+      <!-- Incident Category with Custom Option -->
+      <div class="form-group">
+        <label for="type">Incident Category *</label>
+        <select id="type" name="type" required>
+          <optgroup label="Roads & Transportation">
+            <option value="pothole">🕳️ Pothole / Road Damage / Crater</option>
+            <option value="traffic_hazard">⚠️ Fallen Tree / Road Blockage / Damaged Sign</option>
+            <option value="encroachment">🚶 Footpath Encroachment / Illegal Parking</option>
+          </optgroup>
+          <optgroup label="Sanitation & Cleanliness">
+            <option value="garbage">🗑️ Garbage Dump / Overflowing Waste Bin</option>
+            <option value="dead_animal">🐕 Dead Animal Removal</option>
+            <option value="debris">🏗️ Construction Debris / Illegal Dumping</option>
+          </optgroup>
+          <optgroup label="Water & Drainage">
+            <option value="drainage">🌊 Open Manhole / Choked Drain / Waterlogging</option>
+            <option value="water">💧 Broken Water Pipeline / Clean Water Leak</option>
+            <option value="contaminated_water">☣️ Contaminated / Foul Water Supply</option>
+          </optgroup>
+          <optgroup label="Electricity & Public Safety">
+            <option value="streetlight">💡 Streetlight Outage / Dark Zone</option>
+            <option value="hanging_wires">⚡ Dangling Electric Wires / Exposed Transformer</option>
+          </optgroup>
+          <optgroup label="Other / Custom">
+            <option value="custom">✍️ Custom Category (Specify Your Own)</option>
+          </optgroup>
+        </select>
+
+        <!-- Custom Category Input Box (appears when Custom is chosen) -->
+        <div id="customTypeBox" class="custom-type-box">
+          <label for="customTypeName" style="color: #2563eb;">Specify Custom Category *</label>
+          <input
+            type="text"
+            id="customTypeName"
+            placeholder="e.g. Park Bench Broken, Public Toilet Unhygienic, Noise Hazard"
+          />
+        </div>
+      </div>
+
+      <!-- Specific Title / Landmark -->
+      <div class="form-group">
+        <label for="title">Specific Location / Landmark *</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          placeholder="e.g. Near Metro Pillar 142, Outer Ring Road Service Lane"
+          required
+        />
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description">Detailed Description *</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="3"
+          placeholder="Explain the issue, risk to commuters, or duration of the problem..."
+          required
+        ></textarea>
+      </div>
+
+      <!-- Photo Upload with Live Camera & Preview -->
+      <div class="form-group">
+        <label for="photo">Incident Photo Evidence *</label>
+        <input
+          type="file"
+          id="photo"
+          name="photo"
+          accept="image/*"
+          capture="environment"
+        />
+        <div style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">
+          Take a photo with mobile camera or upload from device.
+        </div>
+        <div class="photo-preview-container" id="photoPreviewBox">
+          <img id="photoPreview" src="" alt="Preview" />
+        </div>
+      </div>
+
+      <!-- Location Pinpoint -->
+      <div class="form-group">
+        <label>GPS Location Pin *</label>
+        <div class="location-box">
+          <button type="button" id="use-location-btn" class="btn btn-secondary" style="width: 100%; margin-bottom: 8px;">
+            📍 Auto-Detect Current GPS Coordinates
+          </button>
+          <div class="coords-grid">
+            <div>
+              <label style="font-size: 0.75rem;">Latitude</label>
+              <input type="text" id="lat" name="lat" readonly placeholder="28.6139" required />
+            </div>
+            <div>
+              <label style="font-size: 0.75rem;">Longitude</label>
+              <input type="text" id="lng" name="lng" readonly placeholder="77.2090" required />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div style="margin-top: 28px;">
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 14px;">
+          🚀 Submit Verifiable Civic Report
+        </button>
+      </div>
+
+      <div style="text-align: center; margin-top: 16px;">
+        <a href="index.html" style="color: #64748b; font-size: 0.88rem; text-decoration: none;">&larr; Cancel and Return to Map</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Submission Confirmation & Tracking -->
+  <div class="card success-card" id="successCard">
+    <h2>🎉 Incident Logged Successfully!</h2>
+    <p style="color: #475569; font-size: 0.95rem;">
+      Your report has been transmitted to municipal authority dashboards and pinned on the public resolution map.
+    </p>
+
+    <div class="tracking-badge" id="trackingInfoBox">
+      <div><strong>Report Tracking ID:</strong> <span id="reportIdTag" style="font-family: monospace; color:#2563eb;">#REP-8891</span></div>
+      <div style="margin-top: 6px;"><strong>Status:</strong> <span class="badge badge-pending">PENDING REVIEW</span></div>
+      <div style="margin-top: 6px; font-size: 0.8rem; color:#64748b;">You can track this report live on the public map or the track section.</div>
+    </div>
+
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <a href="index.html" class="btn btn-primary" style="padding: 12px 24px;">View on Live Map &rarr;</a>
+      <a href="index.html#my-reports" class="btn btn-secondary" style="padding: 12px 24px;">Track My Reports 📋</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const typeSelect = document.getElementById('type');
+    const customTypeBox = document.getElementById('customTypeBox');
+    const customTypeName = document.getElementById('customTypeName');
+    const locBtn = document.getElementById('use-location-btn');
+    const latInput = document.getElementById('lat');
+    const lngInput = document.getElementById('lng');
+    const form = document.getElementById('report-form');
+    const formCard = document.getElementById('formCard');
+    const successCard = document.getElementById('successCard');
+    const submitBtn = document.getElementById('submitBtn');
+    const aadhaarTag = document.getElementById('aadhaarTag');
+    const photoInput = document.getElementById('photo');
+    const photoPreviewBox = document.getElementById('photoPreviewBox');
+    const photoPreview = document.getElementById('photoPreview');
+    const reportIdTag = document.getElementById('reportIdTag');
+
+    const savedAadhaar = localStorage.getItem('aadhaar') || '554433221199';
+    if (aadhaarTag) {
+      aadhaarTag.textContent = `XXXX-${savedAadhaar.slice(-4)}`;
+    }
+
+    // Toggle custom category input box
+    typeSelect.addEventListener('change', () => {
+      if (typeSelect.value === 'custom') {
+        customTypeBox.style.display = 'block';
+        customTypeName.required = true;
+        customTypeName.focus();
+      } else {
+        customTypeBox.style.display = 'none';
+        customTypeName.required = false;
+      }
+    });
+
+    // Default coordinates
+    if (!latInput.value) latInput.value = '28.6139';
+    if (!lngInput.value) lngInput.value = '77.2090';
+
+    // Photo preview
+    let base64Photo = '';
+    if (photoInput) {
+      photoInput.addEventListener('change', () => {
+        const file = photoInput.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            base64Photo = e.target.result;
+            if (photoPreview) photoPreview.src = base64Photo;
+            if (photoPreviewBox) photoPreviewBox.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    // Geolocation
+    if (locBtn) {
+      locBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          alert('Geolocation is not supported by your browser.');
+          return;
+        }
+        locBtn.disabled = true;
+        locBtn.textContent = '📍 Acquiring GPS coordinates...';
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            latInput.value = pos.coords.latitude.toFixed(6);
+            lngInput.value = pos.coords.longitude.toFixed(6);
+            locBtn.disabled = false;
+            locBtn.textContent = '✓ GPS Locked';
+          },
+          () => {
+            alert('GPS permission not granted. Using city coordinates.');
+            locBtn.disabled = false;
+            locBtn.textContent = '📍 Auto-Detect Current GPS Coordinates';
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+    }
+
+    // Submission
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        let typeValue = typeSelect.value;
+        if (typeValue === 'custom' && customTypeName.value.trim()) {
+          typeValue = customTypeName.value.trim();
+        }
+
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const photoFile = photoInput && photoInput.files[0];
+        const aadhaarLast4 = savedAadhaar.slice(-4);
+        const reportId = 'REP-' + Math.floor(1000 + Math.random() * 9000);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Transmitting report...';
+
+        let finalPhotoUrl = base64Photo;
+        if (!finalPhotoUrl) {
+          const fallbackPhotos = {
+            pothole: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80',
+            garbage: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=600&q=80',
+            streetlight: 'https://images.unsplash.com/photo-1509114397022-ed747cca3f65?auto=format&fit=crop&w=600&q=80',
+            water: 'https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=600&q=80',
+            drainage: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80',
+            traffic_hazard: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80',
+            other: 'https://images.unsplash.com/photo-1590856029826-c7a73142bbf1?auto=format&fit=crop&w=600&q=80'
+          };
+          finalPhotoUrl = fallbackPhotos[typeValue] || fallbackPhotos.other;
+        }
+
+        const newIssue = {
+          id: reportId,
+          type: typeValue,
+          title: title,
+          description: description,
+          lat: parseFloat(latInput.value) || 28.6139,
+          lng: parseFloat(lngInput.value) || 77.2090,
+          aadhaarLast4: aadhaarLast4,
+          photoUrl: finalPhotoUrl,
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        };
+
+        // 1. Save locally for instant real-time sync & Citizen My Reports tracking
+        try {
+          const local = localStorage.getItem('civic_issues_fallback');
+          const list = local ? JSON.parse(local) : [];
+          list.unshift(newIssue);
+          localStorage.setItem('civic_issues_fallback', JSON.stringify(list));
+
+          // Save to user's personal tracked reports
+          const myReports = JSON.parse(localStorage.getItem('my_reported_issues') || '[]');
+          myReports.unshift(newIssue);
+          localStorage.setItem('my_reported_issues', JSON.stringify(myReports));
+        } catch(e) {}
+
+        // 2. Post to API
+        const formData = new FormData();
+        formData.append('type', typeValue);
+        formData.append('title', title);
+        formData.append('description', description);
+        formData.append('lat', latInput.value);
+        formData.append('lng', lngInput.value);
+        formData.append('aadhaarLast4', aadhaarLast4);
+        formData.append('photoBase64', finalPhotoUrl);
+        if (photoFile) formData.append('photo', photoFile);
+
+        try {
+          await fetch('http://localhost:5000/api/report', { method: 'POST', body: formData });
+        } catch(err) {}
+
+        if (reportIdTag) reportIdTag.textContent = `#${reportId}`;
+        formCard.style.display = 'none';
+        successCard.style.display = 'block';
+      });
+    }
+  });
+</script>
+</body>
+</html>

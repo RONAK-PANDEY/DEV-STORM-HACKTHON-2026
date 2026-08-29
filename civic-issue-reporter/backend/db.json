@@ -1,0 +1,149 @@
+{
+  "issues": [
+    {
+      "id": "LlWuazoOfJ37zOfT-d0LE",
+      "type": "pothole",
+      "title": "F",
+      "description": "F",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "aadhaarLast4": "1199",
+      "photoUrl": "",
+      "urgency": "medium",
+      "status": "pending",
+      "createdAt": "2026-08-28T21:19:40.850Z"
+    },
+    {
+      "id": "qlF8Nt95klPIr5bkiPu5T",
+      "type": "pothole",
+      "title": "D",
+      "description": "S",
+      "lat": 31.25388,
+      "lng": 75.705139,
+      "aadhaarLast4": "9101",
+      "photoUrl": "http://localhost:5000/uploads/o7Xpk6rpE9DhYXHJYklDL.jpeg",
+      "urgency": "low",
+      "status": "resolved",
+      "createdAt": "2026-08-28T21:13:37.781Z",
+      "updatedAt": "2026-08-28T21:14:24.010Z"
+    },
+    {
+      "id": "1",
+      "type": "pothole",
+      "description": "Large pothole near main road causing traffic issues",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "photoUrl": "",
+      "aadhaarLast4": "1234",
+      "status": "resolved",
+      "createdAt": "2024-01-15T09:00:00.000Z",
+      "updatedAt": "2026-08-28T21:09:01.495Z"
+    },
+    {
+      "id": "2",
+      "type": "garbage",
+      "description": "Overflowing garbage bin not collected for days",
+      "lat": 28.6304,
+      "lng": 77.2177,
+      "photoUrl": "",
+      "aadhaarLast4": "5678",
+      "status": "in-progress",
+      "createdAt": "2024-01-16T11:30:00.000Z"
+    },
+    {
+      "id": "3",
+      "type": "streetlight",
+      "description": "Streetlight not working, area is unsafe at night",
+      "lat": 28.5921,
+      "lng": 77.229,
+      "photoUrl": "",
+      "aadhaarLast4": "9012",
+      "status": "resolved",
+      "createdAt": "2024-01-10T18:45:00.000Z"
+    },
+    {
+      "id": "4",
+      "type": "pothole",
+      "description": "Multiple potholes after recent rains",
+      "lat": 28.6448,
+      "lng": 77.1855,
+      "photoUrl": "",
+      "aadhaarLast4": "3456",
+      "status": "pending",
+      "createdAt": "2024-01-18T08:15:00.000Z"
+    },
+    {
+      "id": "5",
+      "type": "garbage",
+      "description": "Illegal dumping near residential area",
+      "lat": 28.61,
+      "lng": 77.23,
+      "photoUrl": "",
+      "aadhaarLast4": "7890",
+      "status": "in-progress",
+      "createdAt": "2024-01-17T14:20:00.000Z"
+    },
+    {
+      "id": "hH92PPEstnlwbr4dXh97s",
+      "type": "other",
+      "description": "f",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "aadhaarLast4": "2323",
+      "photo": null,
+      "photoUrl": "",
+      "status": "resolved",
+      "createdAt": "2026-08-28T20:45:11.830Z",
+      "updatedAt": "2026-08-28T21:20:20.840Z"
+    },
+    {
+      "id": "LFdw2Bt--WYde8qoz-hKf",
+      "type": "pothole",
+      "description": "my problem",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "aadhaarLast4": "4444",
+      "photo": null,
+      "photoUrl": "",
+      "status": "pending",
+      "createdAt": "2026-08-28T20:47:09.152Z"
+    },
+    {
+      "id": "MiEyLoiGOiLOnpfYxltDY",
+      "type": "pothole",
+      "description": "YOOO",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "aadhaarLast4": "9012",
+      "photo": null,
+      "photoUrl": "",
+      "status": "in-progress",
+      "createdAt": "2026-08-28T20:56:44.262Z",
+      "updatedAt": "2026-08-28T21:20:17.349Z"
+    },
+    {
+      "id": "PwxNiBbiKnxs6hnHZUFhT",
+      "type": "pothole",
+      "description": "ARPAN",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "aadhaarLast4": "9012",
+      "photo": "04aw0N1zJo65AlwP_oxvv.jpeg",
+      "photoUrl": "http://localhost:5000/uploads/04aw0N1zJo65AlwP_oxvv.jpeg",
+      "status": "pending",
+      "createdAt": "2026-08-28T21:03:36.252Z"
+    },
+    {
+      "id": "UJHJEaKwpKZ9WpDsmKg0l",
+      "type": "pothole",
+      "description": "ARPAN",
+      "lat": 31.254032,
+      "lng": 75.705234,
+      "aadhaarLast4": "9101",
+      "photo": "8MJ7vgYcTjJ64asTy5ipI.jpeg",
+      "photoUrl": "http://localhost:5000/uploads/8MJ7vgYcTjJ64asTy5ipI.jpeg",
+      "status": "pending",
+      "createdAt": "2026-08-28T21:08:10.161Z"
+    }
+  ]
+}
